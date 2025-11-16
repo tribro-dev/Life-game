@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate UK Life Simulator Realistic Edition</title>
+<style>
+body { margin:0; font-family: Arial, sans-serif; background:#1b1b2f; color:#eee;}
+header { background:#2b2b4f; padding:20px; text-align:center; font-size:2em; font-weight:bold; color:#fff;}
+section { padding:20px; border-bottom:1px solid #444;}
+button, select, input { background:#333; color:#eee; border:none; padding:8px 12px; margin:5px; border-radius:5px; cursor:pointer;}
+button:hover, select:hover, input:hover { background:#555;}
+.card { background:#2b2b3f; padding:15px; border-radius:10px; margin:10px 0;}
+.stats { display:flex; justify-content:space-around; margin-bottom:10px;}
+.stats div { background:#3b3b5e; padding:10px; border-radius:5px; width:120px; text-align:center;}
+.event-log { max-height:300px; overflow-y:auto; background:#2b2b4f; padding:10px; border-radius:5px; margin-top:10px;}
+.hidden { display:none;}
+.avatar { width:80px; height:80px; border-radius:50%; margin:5px; cursor:pointer; border:2px solid #eee; display:inline-block; font-size:50px; text-align:center; line-height:80px; transition: transform 0.2s;}
+.avatar.selected { border:3px solid gold; transform: scale(1.2);}
+.relationship-bar { height:10px; border-radius:5px; background:#333; margin:5px 0;}
+.relationship-fill { height:10px; border-radius:5px; background:lime; width:0%; transition: width 0.3s;}
+.student-card { background:#3b3b5e; margin:5px 0; padding:5px; border-radius:5px; cursor:pointer;}
+.student-card:hover { background:#555;}
+</style>
+</head>
+<body>
+<header>Ultimate UK Life Simulator Realistic Edition</header>
+<section id="birthSection">
+<h2>Birth & Appearance</h2>
+<label>Name: <input type="text" id="playerName" placeholder="Your name"></label><br>
+<label>Gender: <select id="playerGender"><option value="male">Male</option><option value="female">Female</option></select></label><br>
+<label>City: <select id="playerCity"></select></label><br>
+<h3>Choose your face:</h3>
+<div id="avatarSelection"></div>
+<button onclick="startLife()">Start Life</button>
+</section>
+<section id="gameSection" class="hidden">
+<h2>Life Simulator</h2>
+<div class="stats" id="statsDisplay">
+<div>Age: <span id="statAge">0</span></div>
+<div>Health: <span id="statHealth">100</span></div>
+<div>Money: <span id="statMoney">0</span></div>
+<div>Fame: <span id="statFame">0</span></div>
+<div>Stress: <span id="statStress">0</span></div>
+</div>
+<div class="card">
+<h3>Education</h3>
+<select id="schoolSelect"></select>
+<button onclick="attendSchool()">Attend School / Interact</button>
+<div id="studentSection"></div>
+<select id="uniSelect"></select>
+<button onclick="attendUniversity()">Attend University / Degree</button>
+<select id="postGradSelect"></select>
+<button onclick="attendPostGrad()">Masters / PhD</button>
+<div id="schoolInfo"></div>
+</div>
+<div class="card">
+<h3>Careers & Jobs</h3>
+<select id="jobSelect"></select>
+<button onclick="startJob()">Start Job</button>
+<div id="jobInfo"></div>
+</div>
+<div class="card">
+<h3>Relationships</h3>
+<div id="familySection"></div>
+<div id="friendsSection"></div>
+</div>
+<div class="card">
+<h3>Politics</h3>
+<select id="partySelect"></select>
+<button onclick="joinParty()">Join Party</button>
+<button onclick="applyForPM()">Apply for Prime Minister</button>
+<div id="politicsInfo"></div>
+</div>
+<div class="card">
+<h3>Housing & Real Estate</h3>
+<select id="propertySelect"></select>
+<select id="propertyBusinessSelect"></select>
+<button onclick="buyProperty()">Buy Property</button>
+<select id="vehicleSelect"></select>
+<button onclick="buyVehicle()">Buy Vehicle</button>
+<div id="housingInfo"></div>
+</div>
+<div class="card">
+<h3>Pets</h3>
+<select id="petSelect"></select>
+<button onclick="adoptPet()">Adopt Pet</button>
+<pre id="petInfo"></pre>
+</div>
+<div class="card">
+<h3>Health, Diseases & Drugs</h3>
+<select id="diseaseSelect"></select>
+<button onclick="learnDisease()">Learn About Disease</button><br>
+<select id="drugSelect"></select>
+<button onclick="useDrug()">Use Drug</button>
+<div id="diseaseInfo"></div>
+<div id="drugInfo"></div>
+</div>
+<div class="card">
+<h3>Crime & Mini-Games</h3>
+<select id="crimeSelect"></select>
+<button onclick="attemptCrime()">Attempt Crime</button>
+<div id="crimeInfo"></div>
+</div>
+<div class="card">
+<h3>Social & Celebrities</h3>
+<select id="friendSelect"></select>
+<button onclick="interactWithFriend()">Hang Out</button>
+<button onclick="checkCelebrities()">Talk Shows / Celebs</button>
+<div id="socialInfo"></div>
+</div>
+<div class="card">
+<h3>Event Log</h3>
+<div class="event-log" id="eventLog"></div>
+</div>
+<div class="card hidden" id="deathSection">
+<h2>You Died</h2>
+<div id="deathInfo"></div>
+<button onclick="restartLife()">Start New Life</button>
+</div>
+<script>
+const ukCities=["London","Manchester","Birmingham","Liverpool","Leeds"];
+const propertyBusinesses=["Rightmove","Zoopla","Purplebricks"];
+const avatars=["👦","👧","🧑","👨","👩","🧓","👴","👵"];
+const jobs=["Teacher","Doctor","Lawyer","Engineer","Actor","Military","Prime Minister","Pilot","Firefighter","Drug Dealer"];
+const parties=["Labour","Conservative","Liberal Democrats","Green Party","UKIP"];
+const schools=["Primary London","Primary Manchester","Secondary London","Secondary Manchester"];
+const universities=["Oxford","Cambridge","University College London"];
+const postGrads=["Masters","PhD"];
+const diseases=["Asthma","Diabetes","COPD","HIV","Blindness","Limb Loss"];
+const drugs=["Alcohol","Cannabis","Heroin","Cocaine"];
+const crimes=["Pickpocketing","Burglary","Cybercrime","Drug Trafficking"];
+const friends=["Alice","Bob","Charlie","Diana"];
+const celebrities=["Jimmy Fallon","James Corden","Emma Watson","Daniel Radcliffe"];
+let students=[];
+let player={name:"",gender:"",city:"",avatar:"",age:0,stats:{health:100,money:1000,fame:0,stress:0},family:[],friends:[],colleagues:[],diseases:[],pets:[],housing:{type:"",owned:false,price:0,business:""},vehicles:[],party:null,occupation:"",alive:true};
+function populateCities(){const sel=document.getElementById("playerCity");ukCities.forEach(c=>sel.innerHTML+=`<option>${c}</option>`);}
+function populateAvatars(){const div=document.getElementById("avatarSelection");avatars.forEach(a=>{const span=document.createElement("span");span.textContent=a;span.className="avatar";span.onclick=()=>{document.querySelectorAll(".avatar").forEach(x=>x.classList.remove("selected"));span.classList.add("selected");player.avatar=a;};div.appendChild(span);});}
+function startLife(){player.name=document.getElementById("playerName").value||"Player";player.gender=document.getElementById("playerGender").value;player.city=document.getElementById("playerCity").value;document.getElementById("birthSection").classList.add("hidden");document.getElementById("gameSection").classList.remove("hidden");updateStats();populateJobs();populateParties();populateFamily();populateHousingVehicles();populateSchoolsUnis();populatePostGrad();populateHealthDrugsCrime();populateSocial();populateStudents();}
+function populateStudents(){students=[{name:"Student1",origin:"UK",relation:50},{name:"Student2",origin:"Immigrant",relation:60}];const div=document.getElementById("studentSection");div.innerHTML="";students.forEach(s=>{const sdiv=document.createElement("div");sdiv.className="student-card";sdiv.innerHTML=`${s.name} (${s.origin})`; sdiv.onclick=()=>interactStudent(s);div.appendChild(sdiv);});}
+function interactStudent(s){let action=prompt(`Interact with ${s.name}: 1. Talk 2. Befriend 3. Fight`);if(action=="1"){s.relation+=5;addEvent(`You talked with ${s.name}. Relation now ${s.relation}`);}else if(action=="2"){s.relation+=10;addEvent(`You befriended ${s.name}. Relation now ${s.relation}`);}else if(action=="3"){s.relation-=20;player.stats.stress+=10;addEvent(`You fought ${s.name}. Relation now ${s.relation}`);}updateStats();populateStudents();}
+function updateStats(){document.getElementById("statAge").textContent=player.age;document.getElementById("statHealth").textContent=Math.max(0,Math.round(player.stats.health));document.getElementById("statMoney").textContent=Math.round(player.stats.money);document.getElementById("statFame").textContent=Math.round(player.stats.fame);document.getElementById("statStress").textContent=Math.round(player.stats.stress);}
+function addEvent(txt){const log=document.getElementById("eventLog");log.innerHTML=`<div>${txt}</div>`+log.innerHTML;}
+function populateJobs(){const sel=document.getElementById("jobSelect");sel.innerHTML="";jobs.forEach(j=>sel.innerHTML+=`<option>${j}</option>`);}
+function populateParties(){const sel=document.getElementById("partySelect");sel.innerHTML="";parties.forEach(p=>sel.innerHTML+=`<option>${p}</option>`);}
+function populateFamily(){const div=document.getElementById("familySection");player.family=[{name:"Mom",avatar:"👩",relation:80},{name:"Dad",avatar:"👨",relation:70}];div.innerHTML="";player.family.forEach(f=>{const fdiv=document.createElement("div");fdiv.innerHTML=`<strong>${f.name}</strong> ${f.avatar}<div class='relationship-bar'><div class='relationship-fill' style='width:${f.relation}%' ></div></div>`;div.appendChild(fdiv);});}
+function populateHousingVehicles(){const propSel=document.getElementById("propertySelect");propSel.innerHTML="";[{name:"Flat",price:100000},{name:"House",price:250000},{name:"Mansion",price:500000}].forEach(p=>propSel.innerHTML+=`<option value='${p.name}' data-price='${p.price}'>${p.name} - GBP ${p.price}</option>`);
+const businessSel=document.getElementById("propertyBusinessSelect");businessSel.innerHTML="";propertyBusinesses.forEach(b=>businessSel.innerHTML+=`<option>${b}</option>`);
+const vehSel=document.getElementById("vehicleSelect");vehSel.innerHTML="";[{name:"Car",price:20000},{name:"Motorbike",price:5000},{name:"Plane",price:500000},{name:"Boat",price:80000}].forEach(v=>vehSel.innerHTML+=`<option value='${v.name}' data-price='${v.price}'>${v.name} - GBP ${v.price}</option>`);}
+function populateSchoolsUnis(){const schoolSel=document.getElementById("schoolSelect");schoolSel.innerHTML="";schools.forEach(s=>schoolSel.innerHTML+=`<option>${s}</option>`);
+const uniSel=document.getElementById("uniSelect");uniSel.innerHTML="";universities.forEach(u=>uniSel.innerHTML+=`<option>${u}</option>`);}
+function populatePostGrad(){const sel=document.getElementById("postGradSelect");sel.innerHTML="";postGrads.forEach(p=>sel.innerHTML+=`<option>${p}</option>`);}
+function populateHealthDrugsCrime(){const diseaseSel=document.getElementById("diseaseSelect");diseaseSel.innerHTML="";diseases.forEach(d=>diseaseSel.innerHTML+=`<option>${d}</option>`);
+const drugSel=document.getElementById("drugSelect");drugSel.innerHTML="";drugs.forEach(d=>drugSel.innerHTML+=`<option>${d}</option>`);
+const crimeSel=document.getElementById("crimeSelect");crimeSel.innerHTML="";crimes.forEach(c=>crimeSel.innerHTML+=`<option>${c}</option>`);}
+function populateSocial(){const friendSel=document.getElementById("friendSelect");friendSel.innerHTML="";friends.forEach(f=>friendSel.innerHTML+=`<option>${f}</option>`);}
+function startJob(){player.occupation=document.getElementById("jobSelect").value;addEvent(`Started job: ${player.occupation}`);}
+function joinParty(){player.party=document.getElementById("partySelect").value;addEvent(`Joined party: ${player.party}`);}
+function applyForPM(){if(player.occupation!="Prime Minister"){player.occupation="Prime Minister";addEvent(`You are now Prime Minister!`);}else{addEvent("Already PM.");}}
+populateCities();populateAvatars();
+</script>
+</body>
+</html>
